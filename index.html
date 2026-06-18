@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Weather App | Shagun Sirohi</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#020617,#0f172a,#1e3a8a);
+overflow:hidden;
+position:relative;
+}
+
+body::before{
+content:'';
+position:absolute;
+width:600px;
+height:600px;
+background:#3b82f6;
+filter:blur(180px);
+opacity:.25;
+top:-200px;
+left:-200px;
+border-radius:50%;
+}
+
+body::after{
+content:'';
+position:absolute;
+width:500px;
+height:500px;
+background:#06b6d4;
+filter:blur(180px);
+opacity:.25;
+bottom:-200px;
+right:-200px;
+border-radius:50%;
+}
+
+.container{
+position:relative;
+z-index:10;
+width:420px;
+padding:30px;
+border-radius:30px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.15);
+box-shadow:0 0 50px rgba(0,255,255,.15);
+color:white;
+}
+
+.heading{
+text-align:center;
+margin-bottom:20px;
+}
+
+.heading h1{
+font-size:2rem;
+font-weight:700;
+}
+
+.heading p{
+opacity:.8;
+font-size:.9rem;
+}
+
+.search-box{
+display:flex;
+gap:10px;
+margin-top:20px;
+}
+
+.search-box input{
+flex:1;
+padding:14px;
+border:none;
+outline:none;
+border-radius:15px;
+background:rgba(255,255,255,.1);
+color:white;
+font-size:16px;
+}
+
+.search-box input::placeholder{
+color:#ddd;
+}
+
+.search-box button{
+border:none;
+padding:14px 18px;
+border-radius:15px;
+cursor:pointer;
+background:#38bdf8;
+color:white;
+font-weight:600;
+transition:.3s;
+}
+
+.search-box button:hover{
+transform:scale(1.05);
+}
+
+.location-btn{
+width:100%;
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:15px;
+background:#22c55e;
+color:white;
+font-weight:600;
+cursor:pointer;
+}
+
+.weather{
+display:none;
+text-align:center;
+margin-top:25px;
+}
+
+.city{
+font-size:30px;
+font-weight:700;
+}
+
+.temp{
+font-size:65px;
+font-weight:700;
+margin-top:10px;
+}
+
+.description{
+font-size:18px;
+margin-top:8px;
+opacity:.9;
+text-transform:capitalize;
+}
+
+.animation-box{
+height:170px;
+position:relative;
+margin:15px 0;
+overflow:hidden;
+}
+.sun{
+width:100px;
+height:100px;
+background:#facc15;
+border-radius:50%;
+position:absolute;
+left:50%;
+top:30px;
+transform:translateX(-50%);
+box-shadow:0 0 60px #facc15;
+animation:spin 12s linear infinite;
+display:none;
+}
+
+.sun::before{
+content:'';
+position:absolute;
+inset:-18px;
+border:4px dashed #fde047;
+border-radius:50%;
+}
+
+@keyframes spin{
+from{transform:translateX(-50%) rotate(0deg);}
+to{transform:translateX(-50%) rotate(360deg);}
+}
+
+.cloud{
+position:absolute;
+width:120px;
+height:50px;
+background:white;
+border-radius:50px;
+top:50px;
+left:-150px;
+animation:moveCloud 10s linear infinite;
+display:none;
+}
+
+.cloud::before{
+content:'';
+position:absolute;
+width:60px;
+height:60px;
+background:white;
+border-radius:50%;
+top:-25px;
+left:15px;
+}
+
+.cloud::after{
+content:'';
+position:absolute;
+width:70px;
+height:70px;
+background:white;
+border-radius:50%;
+top:-35px;
+right:10px;
+}
+
+@keyframes moveCloud{
+0%{left:-150px;}
+100%{left:500px;}
+}
+
+.rain{
+position:absolute;
+width:3px;
+height:20px;
+background:#38bdf8;
+border-radius:5px;
+animation:rainFall 1s linear infinite;
+display:none;
+}
+
+@keyframes rainFall{
+0%{
+transform:translateY(-20px);
+opacity:1;
+}
+100%{
+transform:translateY(180px);
+opacity:0;
+}
+}
+
+.snow{
+position:absolute;
+width:10px;
+height:10px;
+background:white;
+border-radius:50%;
+animation:snowFall 5s linear infinite;
+display:none;
+}
+
+@keyframes snowFall{
+0%{
+transform:translateY(-20px);
+opacity:1;
+}
+100%{
+transform:translateY(180px);
+opacity:0;
+}
+}
+
+.details{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-top:20px;
+}
+
+.card{
+background:rgba(255,255,255,.08);
+padding:15px;
+border-radius:18px;
+}
+
+.card h3{
+font-size:14px;
+opacity:.7;
+margin-bottom:5px;
+}
+
+.card p{
+font-size:20px;
+font-weight:600;
+}
+
+.error{
+display:none;
+text-align:center;
+margin-top:20px;
+color:#ff8b8b;
+font-weight:600;
+}
+
+.footer{
+margin-top:20px;
+text-align:center;
+font-size:.8rem;
+opacity:.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="heading">
+<h1>🌦 Future Weather</h1>
+<p>Real-Time Weather Forecast</p>
+</div>
+
+<div class="search-box">
+<input type="text" id="cityInput" placeholder="Enter City Name">
+<button onclick="getWeather()">Search</button>
+</div>
+
+<button class="location-btn" onclick="getLocationWeather()">
+📍 Use Current Location
+</button>
+
+<div class="error">
+City not found!
+</div>
+
+<div class="weather">
+
+<div class="animation-box">
+
+<div class="sun" id="sun"></div>
+
+<div class="cloud" id="cloud"></div>
+
+</div>
+
+<div class="city" id="city"></div>
+
+<div class="temp" id="temp"></div>
+
+<div class="description" id="description"></div>
+
+<div class="details">
+
+<div class="card">
+<h3>Humidity</h3>
+<p id="humidity"></p>
+</div>
+
+<div class="card">
+<h3>Wind Speed</h3>
+<p id="wind"></p>
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+Designed by Shagun Sirohi ⚡
+</div>
+
+</div>
+<script>
+
+const apiKey = "openweathermap.org";
+
+async function getWeather(cityName){
+
+const city = cityName || document.getElementById("cityInput").value;
+
+if(city==="") return;
+
+const url =
+`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`;
+
+try{
+
+const response = await fetch(url);
+
+if(!response.ok){
+document.querySelector(".error").style.display="block";
+document.querySelector(".weather").style.display="none";
+return;
+}
+
+const data = await response.json();
+
+document.querySelector(".error").style.display="none";
+document.querySelector(".weather").style.display="block";
+
+document.getElementById("city").innerHTML=data.name;
+document.getElementById("temp").innerHTML=
+Math.round(data.main.temp)+"°C";
+
+document.getElementById("description").innerHTML=
+data.weather[0].description;
+
+document.getElementById("humidity").innerHTML=
+data.main.humidity+"%";
+
+document.getElementById("wind").innerHTML=
+data.wind.speed+" km/h";
+
+showAnimation(data.weather[0].main);
+
+}
+catch(error){
+console.log(error);
+}
+
+}
+
+function showAnimation(weather){
+
+document.getElementById("sun").style.display="none";
+document.getElementById("cloud").style.display="none";
+
+document.querySelectorAll(".rain").forEach(e=>e.remove());
+document.querySelectorAll(".snow").forEach(e=>e.remove());
+
+const box=document.querySelector(".animation-box");
+
+if(weather==="Clear"){
+
+document.getElementById("sun").style.display="block";
+
+}
+
+else if(weather==="Clouds"){
+
+document.getElementById("cloud").style.display="block";
+
+}
+
+else if(weather==="Rain" || weather==="Drizzle"){
+
+document.getElementById("cloud").style.display="block";
+
+for(let i=0;i<40;i++){
+
+let rain=document.createElement("div");
+
+rain.classList.add("rain");
+
+rain.style.left=Math.random()*100+"%";
+
+rain.style.animationDuration=
+(0.5+Math.random())+"s";
+
+rain.style.display="block";
+
+box.appendChild(rain);
+}
+
+}
+
+else if(weather==="Snow"){
+
+for(let i=0;i<35;i++){
+
+let snow=document.createElement("div");
+
+snow.classList.add("snow");
+
+snow.style.left=Math.random()*100+"%";
+
+snow.style.animationDuration=
+(3+Math.random()*3)+"s";
+
+snow.style.display="block";
+
+box.appendChild(snow);
+
+}
+
+}
+
+else{
+
+document.getElementById("cloud").style.display="block";
+
+}
+
+}
+
+function getLocationWeather(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(
+async(position)=>{
+
+const lat=position.coords.latitude;
+const lon=position.coords.longitude;
+
+const url=
+`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
+
+const response=await fetch(url);
+
+const data=await response.json();
+
+document.querySelector(".weather").style.display="block";
+
+document.getElementById("city").innerHTML=data.name;
+document.getElementById("temp").innerHTML=
+Math.round(data.main.temp)+"°C";
+
+document.getElementById("description").innerHTML=
+data.weather[0].description;
+
+document.getElementById("humidity").innerHTML=
+data.main.humidity+"%";
+
+document.getElementById("wind").innerHTML=
+data.wind.speed+" km/h";
+
+showAnimation(data.weather[0].main);
+
+}
+);
+
+}
+
+}
+
+document
+.getElementById("cityInput")
+.addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+getWeather();
+}
+
+});
+
+</script>
+
+</body>
+</html>
